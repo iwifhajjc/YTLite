@@ -2,6 +2,9 @@ name: Build Tweaks (Helper)
 
 on:
   workflow_call:
+    secrets:
+      DEPENDENCY_READ_TOKEN:
+        required: false
     inputs:
       enable_youpip:
         type: boolean
@@ -128,9 +131,18 @@ jobs:
         if: ${{ inputs.enable_youpip }}
         run: git clone --quiet --depth=1 https://github.com/PoomSmart/YouPiP.git
 
-      - name: Clone YTUHD
+      - name: Clone YTUHD v1.9.8 from backup
         if: ${{ inputs.enable_ytuhd }}
-        run: git clone --quiet --depth=1 https://github.com/Tonwalter888/YTUHD.git
+        uses: actions/checkout@v6
+        with:
+          repository: iwifhajjc/backup-Tonwalter888-YTUHD
+          ref: 7ef367e10f8b52b2691860660fba9e17b58d51b5
+          token: ${{ secrets.DEPENDENCY_READ_TOKEN }}
+          path: YTUHD
+          persist-credentials: false
+      - name: Verify YTUHD version
+        if: ${{ inputs.enable_ytuhd }}
+        run: test "$(git -C YTUHD rev-parse HEAD)" = "7ef367e10f8b52b2691860660fba9e17b58d51b5"
 
       - name: Clone Return-YouTube-Dislikes
         if: ${{ inputs.enable_ryd }}
